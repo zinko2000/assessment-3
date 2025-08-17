@@ -1,0 +1,139 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <ctime>
+
+using namespace std;
+
+class Book {
+private:
+    string title;
+    string author;
+    string ISBN;
+    bool availability;
+    time_t dateAdded;
+
+public:
+    // Constructor
+    Book(string t, string a, string isbn, bool avail) 
+        : title(t), author(a), ISBN(isbn), availability(avail) {
+        dateAdded = time(nullptr); // Set current time as date added
+    }
+
+    // Getters
+    string getTitle() const { return title; }
+    string getAuthor() const { return author; }
+    string getISBN() const { return ISBN; }
+    bool getAvailability() const { return availability; }
+    time_t getDateAdded() const { return dateAdded; }
+
+    // Setters with basic validation
+    void setTitle(const string& t) { if (!t.empty()) title = t; }
+    void setAuthor(const string& a) { if (!a.empty()) author = a; }
+    void setISBN(const string& isbn) { if (!isbn.empty()) ISBN = isbn; }
+    void setAvailability(bool avail) { availability = avail; }
+
+    // Display book information
+    void display() const {
+        cout << "Title: " << title << endl;
+        cout << "Author: " << author << endl;
+        cout << "ISBN: " << ISBN << endl;
+        cout << "Available: " << (availability ? "Yes" : "No") << endl;
+        cout << "Date Added: " << ctime(&dateAdded); // ctime adds newline
+    }
+};
+
+// Comparison function for sorting books by title (ascending order)
+bool compareBooksByTitle(const Book& a, const Book& b) {
+    return a.getTitle() < b.getTitle();
+}
+
+// Sort function for array of books
+void sortBooks(vector<Book>& books) {
+    sort(books.begin(), books.end(), compareBooksByTitle);
+}
+
+// Function to display all books in a vector
+void displayAllBooks(const vector<Book>& books) {
+    for (const auto& book : books) {
+        book.display();
+        cout << "---------------------" << endl;
+    }
+}
+
+int main() {
+    // Test 1: Create Book instances with correct initialization using actual published books
+    cout << "=== Correct Initialization with Actual Published Books ===" << endl;
+    Book book1("To Kill a Mockingbird", "Harper Lee", "9780061120084", true);
+    Book book2("The Great Gatsby", "F. Scott Fitzgerald", "9780743273565", false);
+    Book book3("1984", "George Orwell", "9780451524935", true);
+    Book book4("The Hobbit", "J.R.R. Tolkien", "9780547928227", true);
+    Book book5("Pride and Prejudice", "Jane Austen", "9780141439518", false);
+
+    vector<Book> correctBooks = {book1, book2, book3, book4, book5};
+    displayAllBooks(correctBooks);
+
+    // Test 2: Create Book instances with incorrect initialization
+    cout << "\n=== Incorrect Initialization ===" << endl;
+    try {
+        // Empty title (should be invalid)
+        Book badBook1("", "Anonymous", "1234567890", true);
+        // Invalid ISBN (too short)
+        Book badBook2("Invalid ISBN Book", "Author", "123", false);
+        // Publication date in future (handled by dateAdded being set to current time)
+        Book badBook3("Future Book", "Time Traveler", "9999999999999", true);
+        
+        vector<Book> incorrectBooks = {badBook1, badBook2, badBook3};
+        displayAllBooks(incorrectBooks);
+    } catch (...) {
+        cout << "Error creating books with incorrect initialization" << endl;
+    }
+
+    // Test 3: Create arrays with books in different orders and sort them
+    cout << "\n=== Sorting Tests with Actual Books ===" << endl;
+    
+    // Array 1: Ascending order (already sorted)
+    vector<Book> ascendingBooks = {
+        Book("Animal Farm", "George Orwell", "9780451526342", true),
+        Book("Brave New World", "Aldous Huxley", "9780060850524", true),
+        Book("The Catcher in the Rye", "J.D. Salinger", "9780316769488", true)
+    };
+    
+    cout << "\nAscending order before sort:" << endl;
+    displayAllBooks(ascendingBooks);
+    
+    sortBooks(ascendingBooks);
+    cout << "\nAscending order after sort:" << endl;
+    displayAllBooks(ascendingBooks);
+
+    // Array 2: Descending order
+    vector<Book> descendingBooks = {
+        Book("The Lord of the Rings", "J.R.R. Tolkien", "9780544003415", true),
+        Book("Fahrenheit 451", "Ray Bradbury", "9781451673319", true),
+        Book("Crime and Punishment", "Fyodor Dostoevsky", "9780143058144", true)
+    };
+    
+    cout << "\nDescending order before sort:" << endl;
+    displayAllBooks(descendingBooks);
+    
+    sortBooks(descendingBooks);
+    cout << "\nDescending order after sort:" << endl;
+    displayAllBooks(descendingBooks);
+
+    // Array 3: Mixed order
+    vector<Book> mixedBooks = {
+        Book("Moby Dick", "Herman Melville", "9781503280786", true),
+        Book("The Odyssey", "Homer", "9780140268867", false),
+        Book("Alice's Adventures in Wonderland", "Lewis Carroll", "9781503222687", true)
+    };
+    
+    cout << "\nMixed order before sort:" << endl;
+    displayAllBooks(mixedBooks);
+    
+    sortBooks(mixedBooks);
+    cout << "\nMixed order after sort:" << endl;
+    displayAllBooks(mixedBooks);
+
+    return 0;
+}
